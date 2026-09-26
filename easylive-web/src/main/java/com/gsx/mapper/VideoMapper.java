@@ -100,4 +100,10 @@ public interface VideoMapper {
 
     @Update("UPDATE easylive.video_info SET coin_count = coin_count + #{coinCount} WHERE video_id = #{videoId}")
     int increaseCoinCount(@Param("videoId") Long videoId, @Param("coinCount") Integer coinCount);
+
+    /**
+     * 评论数 +1。发一级评论、发楼中回复时都算一条评论（bilibili 模型）。
+     */
+    @Update("UPDATE easylive.video_info SET comment_count = comment_count + 1 WHERE video_id = #{videoId}")
+    int increaseCommentCount(@Param("videoId") Long videoId);
 }

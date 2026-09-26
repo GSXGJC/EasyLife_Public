@@ -14,6 +14,7 @@ import {
 import { useAuth } from '@/composables/useAuth.js'
 import { getFollowStatus, followUser, unfollowUser } from '@/api/follow.js'
 import { formatCount, formatDate } from '@/utils/format.js'
+import CommentSection from '@/components/video/CommentSection.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -339,6 +340,9 @@ function avatarInitial(name) {
         <p v-if="video.description">{{ video.description }}</p>
         <p v-else class="video-detail__desc-empty">这个视频很神秘，up 主什么都没有写。</p>
       </div>
+
+      <!-- 评论区 -->
+      <CommentSection :video-id="videoId" />
     </template>
   </div>
 </template>

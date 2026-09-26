@@ -142,4 +142,54 @@ CREATE TABLE `video_info`  (
   INDEX `idx_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = Dynamic;
 
+-- ----------------------------
+-- Table structure for video_comment
+-- ----------------------------
+DROP TABLE IF EXISTS `video_comment`;
+CREATE TABLE `video_comment`  (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '评论id',
+  `video_id` bigint UNSIGNED NOT NULL COMMENT '视频id，对应 video_info.video_id',
+  `user_id` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '评论人id，对应 user_info.user_id',
+  `content` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '评论内容',
+  `like_count` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '点赞数',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '0正常 1删除',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_video_id`(`video_id` ASC) USING BTREE,
+  INDEX `idx_user_id`(`user_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '视频评论表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Table structure for video_comment_reply
+-- ----------------------------
+DROP TABLE IF EXISTS `video_comment_reply`;
+CREATE TABLE `video_comment_reply`  (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '回复id',
+  `root_comment_id` bigint UNSIGNED NOT NULL COMMENT '楼主评论id，对应 video_comment.id',
+  `reply_to_id` bigint NOT NULL DEFAULT -1 COMMENT '回复给哪条回复的id，-1表示直接回复楼主',
+  `user_id` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '回复人id，对应 user_info.user_id',
+  `content` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '回复内容',
+  `like_count` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '点赞数',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '0正常 1删除',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '回复时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `idx_root_comment_id`(`root_comment_id` ASC) USING BTREE,
+  INDEX `idx_reply_to_id`(`reply_to_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '视频评论回复表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Table structure for comment_like
+-- ----------------------------
+DROP TABLE IF EXISTS `comment_like`;
+CREATE TABLE `comment_like`  (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '点赞人id，对应 user_info.user_id',
+  `target_type` tinyint NOT NULL COMMENT '0评论 1回复',
+  `target_id` bigint UNSIGNED NOT NULL COMMENT '被点赞的评论/回复id',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '点赞时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_user_target`(`user_id` ASC, `target_type` ASC, `target_id` ASC) USING BTREE,
+  INDEX `idx_target`(`target_type` ASC, `target_id` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '评论点赞记录' ROW_FORMAT = Dynamic;
+
 SET FOREIGN_KEY_CHECKS = 1;

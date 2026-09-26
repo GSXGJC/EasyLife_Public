@@ -1,2 +1,5 @@
 /upload/
 easylive-web/src/main/resources/application-dev.yaml
+
+# Maven 构建产物
+target/
