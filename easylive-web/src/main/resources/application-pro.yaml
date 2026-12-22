@@ -16,26 +16,25 @@ spring:
             class: javax.net.ssl.SSLSocketFactory
   data:
     redis:
-      host: 121.199.38.195
+      host: 127.0.0.1
       port: 6379
       password: "${REDIS_PASSWORD}"
       database: 0
       timeout: 5000ms
   rabbitmq:
-    host: 121.199.38.195
+    host: 127.0.0.1
     port: 5672
     username: guest
     password: "${MQ_PASSWORD}"
     virtual-host: /
   datasource:
     url: jdbc:mysql://localhost:3306/easylive?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    driver-class-name: com.mysql.jdbc.Driver
+    driver-class-name: com.mysql.cj.jdbc.Driver
     password: "${DB_PASSWORD}"
     username: root
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 easylive:
   upload-path: /www/easylive/upload
 jwt:

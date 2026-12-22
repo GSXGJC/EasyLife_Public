@@ -1,7 +1,7 @@
 package com.gsx.mapper;
 
-import com.gsx.entity.UserCoin;
-import com.gsx.vo.VideoVO;
+import com.gsx.business.Video.entity.UserCoin;
+import com.gsx.business.Video.vo.VideoVO;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

@@ -1,6 +1,6 @@
 package com.gsx.mapper;
 
-import com.gsx.vo.ReplyVO;
+import com.gsx.business.Comment.vo.ReplyVO;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

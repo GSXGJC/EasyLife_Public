@@ -1,6 +1,6 @@
 package com.gsx.handler.RabbitMQ;
 
-import com.gsx.service.MailService;
+import com.gsx.handler.MailService;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

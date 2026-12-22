@@ -1,6 +1,6 @@
 package com.gsx.mapper;
 
-import com.gsx.vo.FollowUserVO;
+import com.gsx.business.Follow.vo.FollowUserVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;

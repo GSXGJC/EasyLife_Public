@@ -1,6 +1,6 @@
 package com.gsx.mapper;
 
-import com.gsx.vo.VideoVO;
+import com.gsx.business.Video.vo.VideoVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;

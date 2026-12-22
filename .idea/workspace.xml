@@ -5,23 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9d6c9f64-2c5f-4b2a-9e6f-560efe3fa9e7" name="更改" comment="添加评论区功能">
-      <change afterPath="$PROJECT_DIR$/easylive-common/src/main/java/com/gsx/dto/CommentDto.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-common/src/main/java/com/gsx/dto/ReplyDto.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-common/src/main/java/com/gsx/vo/CommentVO.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-common/src/main/java/com/gsx/vo/ReplyVO.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-frontend/src/api/comment.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-frontend/src/components/video/CommentSection.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-web/src/main/java/com/gsx/controller/CommentController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-web/src/main/java/com/gsx/mapper/CommentLikeMapper.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-web/src/main/java/com/gsx/mapper/VideoCommentMapper.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-web/src/main/java/com/gsx/mapper/VideoCommentReplyMapper.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-web/src/main/java/com/gsx/service/CommentService.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/easylive-web/src/main/java/com/gsx/service/impl/CommentServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/easylive-frontend/src/views/video/VideoDetailView.vue" beforeDir="false" afterPath="$PROJECT_DIR$/easylive-frontend/src/views/video/VideoDetailView.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/easylive-web/src/main/java/com/gsx/mapper/VideoMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/easylive-web/src/main/java/com/gsx/mapper/VideoMapper.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sql/easylive.sql" beforeDir="false" afterPath="$PROJECT_DIR$/sql/easylive.sql" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -67,31 +51,31 @@
   <component name="ProjectViewState">
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ASKED_ADD_EXTERNAL_FILES&quot;: &quot;true&quot;,
-    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
-    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
-    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
-    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;Spring Boot.EasyLiveApplication.executor&quot;: &quot;Run&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;D:/MyProjects/EasyLife-WorkPlace/easylive-web/src/main/resources&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;npm.dev # 启动开发服务器（默认 http://localhost:5173）.executor&quot;: &quot;Run&quot;,
-    &quot;npm.dev.executor&quot;: &quot;Run&quot;,
-    &quot;npm.install # 安装依赖.executor&quot;: &quot;Run&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;project.propVCSSupport.DirectoryMappings&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;D:\\IDEA\\IntelliJ IDEA 2024.1\\plugins\\javascript-impl\\jsLanguageServicesImpl\\external&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_ADD_EXTERNAL_FILES": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "Spring Boot.EasyLiveApplication.executor": "Run",
+    "git-widget-placeholder": "master",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/MyProjects/Akari",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "npm.dev # 启动开发服务器（默认 http://localhost:5173）.executor": "Run",
+    "npm.dev.executor": "Run",
+    "npm.install # 安装依赖.executor": "Run",
+    "settings.editor.selected.configurable": "project.propVCSSupport.DirectoryMappings",
+    "ts.external.directory.path": "D:\\IDEA\\IntelliJ IDEA 2024.1\\plugins\\javascript-impl\\jsLanguageServicesImpl\\external",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\MyProjects\EasyLife-WorkPlace\easylive-web\src\main\resources" />
@@ -154,7 +138,8 @@
       <workItem from="1790358446590" duration="321000" />
       <workItem from="1790358769237" duration="2198000" />
       <workItem from="1790361002094" duration="964000" />
-      <workItem from="1790413117141" duration="1755000" />
+      <workItem from="1790413117141" duration="2354000" />
+      <workItem from="1790440929332" duration="255000" />
     </task>
     <task id="LOCAL-00001" summary="加入前端代码，修补EmailService缺失，messagerecord缺失,默认/api作为开发前缀">
       <option name="closed" value="true" />
@@ -172,7 +157,15 @@
       <option name="project" value="LOCAL" />
       <updated>1790361848251</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="添加评论区功能">
+      <option name="closed" value="true" />
+      <created>1790414898019</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1790414898019</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

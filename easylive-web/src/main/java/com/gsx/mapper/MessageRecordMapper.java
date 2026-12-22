@@ -1,12 +1,11 @@
 package com.gsx.mapper;
 
-import com.gsx.entity.MessageRecord;
+import com.gsx.business.Chat.entity.MessageRecord;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
-import java.util.SortedSet;
 
 @Mapper
 public interface MessageRecordMapper {

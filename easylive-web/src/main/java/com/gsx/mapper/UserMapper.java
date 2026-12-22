@@ -1,7 +1,7 @@
 package com.gsx.mapper;
 
-import com.gsx.dto.LoginDto;
-import com.gsx.entity.User;
+import com.gsx.business.User.dto.LoginDto;
+import com.gsx.business.User.entity.User;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
