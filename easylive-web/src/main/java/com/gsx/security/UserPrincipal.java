@@ -1,8 +1,8 @@
 package com.gsx.security;
 
 import java.io.Serial;
-import java.security.Principal;
 import java.io.Serializable;
+import java.security.Principal;
 
 /**
  * WebSocket 用户身份封装类

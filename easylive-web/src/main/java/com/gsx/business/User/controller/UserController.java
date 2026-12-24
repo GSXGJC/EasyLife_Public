@@ -22,19 +22,21 @@ public class UserController {
 
     @PostMapping("/login")
     public Result<LoginVo> login(@RequestBody LoginDto loginDto){
-        return Result.success(userServiceImpl.login(loginDto));
+        return userServiceImpl.login(loginDto);
     }
 
     @PostMapping("/logout")
-    public Result<LoginVo> logout(){
-        userServiceImpl.logout();
-        return Result.success();
+    public Result logout(){
+        return userServiceImpl.logout();
     }
 
     @PostMapping("/register")
     public Result register(@RequestBody RegDto regDto){
-        userServiceImpl.register(regDto);
-        return Result.success();
+        return userServiceImpl.register(regDto);
     }
 
+    @PostMapping("/registerMailEnsure")
+    public Result registerEnsure(@RequestBody RegDto regDto){
+        return userServiceImpl.SendRegisterMail(regDto);
+    }
 }

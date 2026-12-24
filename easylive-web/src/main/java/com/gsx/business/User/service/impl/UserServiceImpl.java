@@ -2,40 +2,53 @@ package com.gsx.business.User.service.impl;
 
 import com.gsx.Utils.JwtUtil;
 import com.gsx.Utils.RedisUtil;
+import com.gsx.Utils.ResultUtil.Result;
 import com.gsx.Utils.ResultUtil.ResultCode;
 import com.gsx.business.User.dto.LoginDto;
 import com.gsx.business.User.dto.RegDto;
 import com.gsx.business.User.entity.User;
 import com.gsx.handler.ExceptionHandler.ServiceException;
+import com.gsx.handler.RabbitMQ.RabbitMQProducer;
 import com.gsx.handler.UserHolder;
 import com.gsx.mapper.UserMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.gsx.business.User.service.UserService;
 import com.gsx.business.User.vo.LoginVo;
 import org.yaml.snakeyaml.constructor.DuplicateKeyException;
 
+import java.security.SecureRandom;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    @Value("${mq.exchange}")
+    private static final String EXCHANGE = "Exchange1";
+    private static final String ROUTING_KEY = "emailCode";
     private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
-    private final RedisUtil redisUtil;
+    private final BCryptPasswordEncoder bcryptPasswordEncoder = new BCryptPasswordEncoder();
+    private final RabbitMQProducer mqProducer;
+    RedisUtil redisUtil;
     UserMapper userMapper;
     JwtUtil jwtUtil;
-    private final BCryptPasswordEncoder bcryptPasswordEncoder = new BCryptPasswordEncoder();
-    UserServiceImpl(@Autowired UserMapper userMapper , @Autowired JwtUtil jwtUtil, RedisUtil redisUtil){
+
+    UserServiceImpl(@Autowired UserMapper userMapper , @Autowired JwtUtil jwtUtil, RedisUtil redisUtil, RabbitMQProducer mqProducer){
         this.jwtUtil = jwtUtil;
         this.userMapper = userMapper;
         this.redisUtil = redisUtil;
+        this.mqProducer = mqProducer;
     }
 
     @Override
-    public LoginVo login(LoginDto loginDto) {
+    public Result<LoginVo> login(LoginDto loginDto) {
         User user = userMapper.login(loginDto);
         if(user == null|| !bcryptPasswordEncoder.matches(loginDto.getPassword(),user.getPassword())){
             throw new ServiceException(ResultCode.PASSWORD_ERROR);
@@ -45,19 +58,20 @@ public class UserServiceImpl implements UserService {
         redisUtil.set(user.getUserId(),jti,60*60);
         LoginVo loginVo = new LoginVo(user.getNickName(),user.getUserId(),jwt);
         log.info(loginVo.toString());
-        return loginVo;
+        return Result.success(loginVo);
     }
 
-    public void logout(){
+    public Result<Void> logout(){
         redisUtil.del(UserHolder.getUserId());
+        return Result.success();
     }
 
     @Override
-    public void register(RegDto regDto) {
+    public Result<Void> register(RegDto regDto) {
         String Email = regDto.getEmail();
         String storedCode = (String) redisUtil.get(Email);
         if (storedCode == null || !storedCode.equals(regDto.getVertifiCode())) {
-            throw new ServiceException(ResultCode.EMAIL_CODE_WRONG);
+            return Result.error(ResultCode.EMAIL_CODE_WRONG);
         }
         redisUtil.del(Email);
         String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -82,8 +96,25 @@ public class UserServiceImpl implements UserService {
             userMapper.insertUser(user);
         } catch (DuplicateKeyException e) {
             if (e.getMessage().contains("idx_key_email")) {
-                throw new ServiceException(ResultCode.EMAIL_USED);
+                return Result.error(ResultCode.EMAIL_USED);
             }
         }
+        return Result.success();
+    }
+
+    public Result<Void> SendRegisterMail(RegDto regDto) {
+        String email = regDto.getEmail();
+        if(redisUtil.get(email)!=null) throw new ServiceException(ResultCode.EMAIL_CODE_SENT);
+        SecureRandom random = new SecureRandom();
+        int code = 100000 + random.nextInt(900000); // 100000-999999
+        String verificationCode = String.valueOf(code);
+        // 发送验证码给RabbitMQ
+        Map<String, String> payload = new HashMap<>();
+        payload.put("email", email);
+        payload.put("code", verificationCode);
+        // 调用工具类发送
+        mqProducer.send(EXCHANGE, ROUTING_KEY, payload);
+        redisUtil.set(email, verificationCode, 3*60);
+        return Result.success();
     }
 }

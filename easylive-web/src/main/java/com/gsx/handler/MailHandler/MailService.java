@@ -1,4 +1,4 @@
-package com.gsx.handler;
+package com.gsx.handler.MailHandler;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;

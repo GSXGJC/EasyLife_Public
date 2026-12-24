@@ -52,7 +52,6 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>easylive-core</module>   <!-- 子模块1：公共工具类 -->
         <module>easylive-web</module>      <!-- 子模块2：web接口层 -->
     </modules>
 

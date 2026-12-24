@@ -1,4 +1,4 @@
-package com.gsx.business.Video.controller;
+package com.gsx.business.Video_User.controller;
 
 import com.gsx.Utils.ResultUtil.Result;
 import com.gsx.business.Video.service.UserInteractionService;
@@ -22,11 +22,11 @@ import java.util.List;
  * - GET /video/liked/list 等"我的"列表 → 需要登录，没登录 service 层抛 401
  */
 @RestController
-public class UserInteractionController {
+public class VideoInteractionController {
 
     private final UserInteractionService userInteractionService;
 
-    UserInteractionController(@Autowired UserInteractionService userInteractionService) {
+    VideoInteractionController(@Autowired UserInteractionService userInteractionService) {
         this.userInteractionService = userInteractionService;
     }
 
