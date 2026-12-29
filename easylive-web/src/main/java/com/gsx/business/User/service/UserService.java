@@ -6,9 +6,9 @@ import com.gsx.business.User.dto.RegDto;
 import com.gsx.business.User.vo.LoginVo;
 
 
-public interface AccountService {
+public interface UserService {
     Result<LoginVo> login(LoginDto loginDto);
     Result<Void> logout();
     Result<Void> register(RegDto regDto);
-    Result<Void> registerMailCodeSend(RegDto regDto);
+    Result<Void> SendRegisterMail(RegDto regDto);
 }

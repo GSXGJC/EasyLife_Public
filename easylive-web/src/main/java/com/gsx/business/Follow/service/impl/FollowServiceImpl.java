@@ -4,7 +4,7 @@ import com.gsx.Utils.ResultUtil.ResultCode;
 import com.gsx.handler.ExceptionHandler.ServiceException;
 import com.gsx.handler.UserHolder;
 import com.gsx.mapper.FollowMapper;
-import com.gsx.mapper.AccountMapper;
+import com.gsx.mapper.UserMapper;
 import com.gsx.business.Follow.service.FollowService;
 import com.gsx.business.Follow.vo.FollowUserVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,12 +21,12 @@ import java.util.List;
 public class FollowServiceImpl implements FollowService {
 
     private final FollowMapper followMapper;
-    private final AccountMapper accountMapper;
+    private final UserMapper UserMapper;
 
     FollowServiceImpl(@Autowired FollowMapper followMapper,
-                      @Autowired AccountMapper accountMapper) {
+                      @Autowired UserMapper UserMapper) {
         this.followMapper = followMapper;
-        this.accountMapper = accountMapper;
+        this.UserMapper = UserMapper;
     }
 
     /** 当前登录用户，未登录直接抛 401（沿用点赞那套 requireLogin 风格） */
@@ -45,7 +45,7 @@ public class FollowServiceImpl implements FollowService {
         if (userId.equals(followedUserId)) {
             throw new ServiceException("不能关注自己");
         }
-        if (accountMapper.countByUserId(followedUserId) == 0) {
+        if (UserMapper.countByUserId(followedUserId) == 0) {
             throw new ServiceException("用户不存在");
         }
         // INSERT IGNORE：重复关注被唯一键挡掉，吸收成幂等，不影响结果

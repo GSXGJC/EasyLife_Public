@@ -9,14 +9,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import com.gsx.business.User.service.impl.AccountServiceImpl;
+import com.gsx.business.User.service.impl.UserServiceImpl;
 import com.gsx.business.User.vo.LoginVo;
 
 @RestController
-public class AccountController {
-    private static final Logger log = LoggerFactory.getLogger(AccountController.class);
-    AccountServiceImpl userServiceImpl;
-    public AccountController(@Autowired AccountServiceImpl userServiceImpl ) {
+public class UserController {
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
+    UserServiceImpl userServiceImpl;
+    public UserController(@Autowired UserServiceImpl userServiceImpl ) {
         this.userServiceImpl = userServiceImpl;
     }
 
@@ -26,17 +26,20 @@ public class AccountController {
     }
 
     @PostMapping("/logout")
-    public Result<Void> logout(){
+    public Result logout(){
         return userServiceImpl.logout();
     }
 
     @PostMapping("/register")
-    public Result<Void> register(@RequestBody RegDto regDto){
+    public Result register(@RequestBody RegDto regDto){
         return userServiceImpl.register(regDto);
     }
 
-    @PostMapping("/registerMailCodeSend")
-    public Result<Void> registerMailCodeSend(@RequestBody RegDto regDto){
-        return userServiceImpl.registerMailCodeSend(regDto);
+    @PostMapping("/registerMailEnsure")
+    public Result registerEnsure(@RequestBody RegDto regDto){
+        return userServiceImpl.SendRegisterMail(regDto);
     }
+
+
+
 }

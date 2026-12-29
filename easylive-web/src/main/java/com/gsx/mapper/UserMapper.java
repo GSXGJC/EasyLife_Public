@@ -12,12 +12,12 @@ import org.springframework.stereotype.Repository;
 
 @Mapper
 @Repository
-public interface AccountMapper {
-    @Select("SELECT * from user_info where email = #{email} LIMIT 1")
+public interface UserMapper {
+    @Select("SELECT * from easylive.user_info where email = #{email} LIMIT 1")
     User login(LoginDto loginDto);
 
     @Insert("""
-            INSERT INTO user_info (
+            INSERT INTO easylive.user_info (
                 user_id,                -- 主键 varchar(10)，由 service 生成（注意最长 10 个字符）
                 nick_name,              -- 昵称 varchar(20)，必填
                 email,
@@ -29,12 +29,12 @@ public interface AccountMapper {
                 #{password}            -- 取 User.getPassword()
             )
             """)
-    void insertUser(User user);
+    void insertUser(User User);
 
     /**
      * 按 userId 判断用户是否存在（关注前校验被关注者，防造出脏数据）。
      */
-    @Select("SELECT COUNT(*) FROM user_info WHERE user_id = #{userId}")
+    @Select("SELECT COUNT(*) FROM easylive.user_info WHERE user_id = #{userId}")
     int countByUserId(@Param("userId") String userId);
 
     // ------------------------------------------------------------------
@@ -44,7 +44,7 @@ public interface AccountMapper {
     /**
      * 查当前硬币余额。返回 null 表示查不到这个用户（理论上不会发生，因为能走到这里说明已登录）。
      */
-    @Select("SELECT current_coin_count FROM user_info WHERE user_id = #{userId}")
+    @Select("SELECT current_coin_count FROM easylive.user_info WHERE user_id = #{userId}")
     Integer selectCurrentCoinCount(@Param("userId") String userId);
 
     /**
@@ -53,7 +53,7 @@ public interface AccountMapper {
      * 用"条件更新"而不是"先查再扣"，能在并发下也保证余额不会被扣成负数。
      */
     @Update("""
-            UPDATE user_info
+            UPDATE easylive.user_info
             SET current_coin_count = current_coin_count - #{coinCount}
             WHERE user_id = #{userId} AND current_coin_count >= #{coinCount}
             """)
