@@ -22,7 +22,7 @@ public interface VideoCommentMapper {
      * 插一条一级评论。like_count/status/create_time 靠 DB 默认值兜底。
      */
     @Insert("""
-            INSERT INTO easylive.video_comment (video_id, user_id, content)
+            INSERT INTO video_comment (video_id, user_id, content)
             VALUES (#{videoId}, #{userId}, #{content})
             """)
     int insert(@Param("videoId") Long videoId, @Param("userId") String userId,
@@ -35,12 +35,12 @@ public interface VideoCommentMapper {
      */
     @Select("""
             SELECT c.*, u.nick_name, u.avatar,
-                   (SELECT COUNT(*) FROM easylive.comment_like cl
+                   (SELECT COUNT(*) FROM comment_like cl
                     WHERE cl.target_type = 0 AND cl.target_id = c.id AND cl.user_id = #{userId}) > 0 AS liked,
-                   (SELECT COUNT(*) FROM easylive.video_comment_reply r
+                   (SELECT COUNT(*) FROM video_comment_reply r
                     WHERE r.root_comment_id = c.id AND r.status = 0) AS reply_count
-            FROM easylive.video_comment c
-            LEFT JOIN easylive.user_info u ON c.user_id = u.user_id
+            FROM video_comment c
+            LEFT JOIN user_info u ON c.user_id = u.user_id
             WHERE c.video_id = #{videoId} AND c.status = 0
             ORDER BY c.create_time DESC
             LIMIT #{offset}, #{pageSize}
@@ -51,19 +51,19 @@ public interface VideoCommentMapper {
                                       @Param("pageSize") int pageSize);
 
     /** 某视频的一级评论总数（分页用）。 */
-    @Select("SELECT COUNT(*) FROM easylive.video_comment WHERE video_id = #{videoId} AND status = 0")
+    @Select("SELECT COUNT(*) FROM video_comment WHERE video_id = #{videoId} AND status = 0")
     long countByVideo(@Param("videoId") Long videoId);
 
     /**
      * 查评论所属的视频 id。返回 null 表示评论不存在或已删除。
      * 发回复时靠它拿到 video_id 去自增 video_info.comment_count。
      */
-    @Select("SELECT video_id FROM easylive.video_comment WHERE id = #{id} AND status = 0")
+    @Select("SELECT video_id FROM video_comment WHERE id = #{id} AND status = 0")
     Long selectVideoIdById(@Param("id") Long id);
 
-    @Update("UPDATE easylive.video_comment SET like_count = like_count + 1 WHERE id = #{id}")
+    @Update("UPDATE video_comment SET like_count = like_count + 1 WHERE id = #{id}")
     int increaseLikeCount(@Param("id") Long id);
 
-    @Update("UPDATE easylive.video_comment SET like_count = IF(like_count > 0, like_count - 1, 0) WHERE id = #{id}")
+    @Update("UPDATE video_comment SET like_count = IF(like_count > 0, like_count - 1, 0) WHERE id = #{id}")
     int decreaseLikeCount(@Param("id") Long id);
 }

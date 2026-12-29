@@ -3,13 +3,6 @@ spring:
     multipart:
       max-file-size: 100MB
       max-request-size: 100MB
-  data:
-    redis:
-      host: 121.199.38.195
-      port: 6379
-      password:
-      database: 0
-      timeout: 5000ms
 server:
   port: 8081
   servlet:

@@ -26,7 +26,7 @@ public interface FollowMapper {
      * 返回 1 = 新关注成功，0 = 本来就关注着（被 ignore 掉）。
      */
     @Insert("""
-            INSERT IGNORE INTO easylive.user_follow (user_id, followed_user_id)
+            INSERT IGNORE INTO user_follow (user_id, followed_user_id)
             VALUES (#{userId}, #{followedUserId})
             """)
     int insertIgnore(@Param("userId") String userId, @Param("followedUserId") String followedUserId);
@@ -35,7 +35,7 @@ public interface FollowMapper {
      * 取消关注：删掉这一行。返回 0 = 本来就没关注。
      */
     @Delete("""
-            DELETE FROM easylive.user_follow
+            DELETE FROM user_follow
             WHERE user_id = #{userId} AND followed_user_id = #{followedUserId}
             """)
     int delete(@Param("userId") String userId, @Param("followedUserId") String followedUserId);
@@ -44,7 +44,7 @@ public interface FollowMapper {
      * 是否已关注：count > 0 = 关注了。私信门槛也走这里。
      */
     @Select("""
-            SELECT COUNT(*) FROM easylive.user_follow
+            SELECT COUNT(*) FROM user_follow
             WHERE user_id = #{userId} AND followed_user_id = #{followedUserId}
             """)
     int countFollow(@Param("userId") String userId, @Param("followedUserId") String followedUserId);
@@ -56,8 +56,8 @@ public interface FollowMapper {
     @Select("""
             SELECT u.user_id AS userId, u.nick_name AS nickName,
                    u.avatar AS avatar, f.create_time AS createTime
-            FROM easylive.user_follow f
-            JOIN easylive.user_info u ON f.followed_user_id = u.user_id
+            FROM user_follow f
+            JOIN user_info u ON f.followed_user_id = u.user_id
             WHERE f.user_id = #{userId}
             ORDER BY f.create_time DESC
             """)

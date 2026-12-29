@@ -18,7 +18,7 @@ import org.springframework.stereotype.Repository;
 public interface CommentLikeMapper {
 
     @Insert("""
-            INSERT INTO easylive.comment_like (user_id, target_type, target_id)
+            INSERT INTO comment_like (user_id, target_type, target_id)
             VALUES (#{userId}, #{targetType}, #{targetId})
             """)
     int insert(@Param("userId") String userId, @Param("targetType") int targetType,
@@ -28,7 +28,7 @@ public interface CommentLikeMapper {
      * 取消点赞：删掉这一行。返回 0 = 本来就没点过赞。
      */
     @Delete("""
-            DELETE FROM easylive.comment_like
+            DELETE FROM comment_like
             WHERE user_id = #{userId} AND target_type = #{targetType} AND target_id = #{targetId}
             """)
     int deleteByUserAndTarget(@Param("userId") String userId, @Param("targetType") int targetType,
@@ -38,7 +38,7 @@ public interface CommentLikeMapper {
      * 当前用户是否已赞这个目标（count > 0 就是赞过了）。
      */
     @Select("""
-            SELECT COUNT(*) FROM easylive.comment_like
+            SELECT COUNT(*) FROM comment_like
             WHERE user_id = #{userId} AND target_type = #{targetType} AND target_id = #{targetId}
             """)
     int countByUserAndTarget(@Param("userId") String userId, @Param("targetType") int targetType,

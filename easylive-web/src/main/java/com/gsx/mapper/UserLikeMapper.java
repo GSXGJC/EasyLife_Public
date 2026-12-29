@@ -24,7 +24,7 @@ public interface UserLikeMapper {
      * 表上有 UNIQUE KEY uk_user_video，同一人重复赞同一视频会插不进去（抛重复键异常）。
      */
     @Insert("""
-            INSERT INTO easylive.user_like (user_id, video_id)
+            INSERT INTO user_like (user_id, video_id)
             VALUES (#{userId}, #{videoId})
             """)
     int insert(@Param("userId") String userId, @Param("videoId") Long videoId);
@@ -33,7 +33,7 @@ public interface UserLikeMapper {
      * 取消点赞：删掉这一行。返回 0 = 本来就没点过赞。
      */
     @Delete("""
-            DELETE FROM easylive.user_like
+            DELETE FROM user_like
             WHERE user_id = #{userId} AND video_id = #{videoId}
             """)
     int deleteByUserAndVideo(@Param("userId") String userId, @Param("videoId") Long videoId);
@@ -42,7 +42,7 @@ public interface UserLikeMapper {
      * 当前用户是否已点赞这个视频（count > 0 就是点过了）。
      */
     @Select("""
-            SELECT COUNT(*) FROM easylive.user_like
+            SELECT COUNT(*) FROM user_like
             WHERE user_id = #{userId} AND video_id = #{videoId}
             """)
     int countByUserAndVideo(@Param("userId") String userId, @Param("videoId") Long videoId);
@@ -55,9 +55,9 @@ public interface UserLikeMapper {
      */
     @Select("""
             SELECT v.*, u.nick_name AS up_name, u.avatar AS up_avatar
-            FROM easylive.user_like l
-            JOIN easylive.video_info v ON l.video_id = v.video_id
-            LEFT JOIN easylive.user_info u ON v.user_id = u.user_id
+            FROM user_like l
+            JOIN video_info v ON l.video_id = v.video_id
+            LEFT JOIN user_info u ON v.user_id = u.user_id
             WHERE l.user_id = #{userId} AND v.status = 0
             ORDER BY l.create_time DESC
             """)

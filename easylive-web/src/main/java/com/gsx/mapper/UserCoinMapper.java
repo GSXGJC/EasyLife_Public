@@ -23,7 +23,7 @@ public interface UserCoinMapper {
      * 投币：插一行，记下投了几个币（1~2）。
      */
     @Insert("""
-            INSERT INTO easylive.user_coin (user_id, video_id, coin_count)
+            INSERT INTO user_coin (user_id, video_id, coin_count)
             VALUES (#{userId}, #{videoId}, #{coinCount})
             """)
     int insert(@Param("userId") String userId,
@@ -35,16 +35,16 @@ public interface UserCoinMapper {
      * 返回 null = 没投过；返回对象则能从 coinCount 得知投了几个币。
      */
     @Select("""
-            SELECT * FROM easylive.user_coin
+            SELECT * FROM user_coin
             WHERE user_id = #{userId} AND video_id = #{videoId}
             """)
     UserCoin selectByUserAndVideo(@Param("userId") String userId, @Param("videoId") Long videoId);
 
     @Select("""
             SELECT v.*, u.nick_name AS up_name, u.avatar AS up_avatar
-            FROM easylive.user_coin l
-            JOIN easylive.video_info v ON l.video_id = v.video_id
-            LEFT JOIN easylive.user_info u ON v.user_id = u.user_id
+            FROM user_coin l
+            JOIN video_info v ON l.video_id = v.video_id
+            LEFT JOIN user_info u ON v.user_id = u.user_id
             WHERE l.user_id = #{userId} AND v.status = 0
             ORDER BY l.create_time DESC
             """)

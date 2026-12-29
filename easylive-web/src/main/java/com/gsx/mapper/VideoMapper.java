@@ -21,7 +21,7 @@ public interface VideoMapper {
      * video_id 是自增主键，不用管。
      */
     @Insert("""
-            INSERT INTO  easylive.video_info (
+            INSERT INTO  video_info (
                 user_id, title, description, category,
                 cover, video_url, duration
             ) VALUES (
@@ -38,8 +38,8 @@ public interface VideoMapper {
      */
     @Select("""
             SELECT v.*, u.nick_name AS up_name, u.avatar AS up_avatar
-            FROM easylive.video_info v
-            LEFT JOIN easylive.user_info u ON v.user_id = u.user_id
+            FROM video_info v
+            LEFT JOIN user_info u ON v.user_id = u.user_id
             WHERE v.status = 0
             ORDER BY v.create_time DESC
             LIMIT #{offset}, #{pageSize}
@@ -51,8 +51,8 @@ public interface VideoMapper {
      */
     @Select("""
             SELECT v.*, u.nick_name AS up_name, u.avatar AS up_avatar
-            FROM easylive.video_info v
-            LEFT JOIN easylive.user_info u ON v.user_id = u.user_id
+            FROM video_info v
+            LEFT JOIN user_info u ON v.user_id = u.user_id
             WHERE v.video_id = #{videoId}
             """)
     VideoVO selectVideoById(@Param("videoId") Long videoId);
@@ -60,7 +60,7 @@ public interface VideoMapper {
     /**
      * 总数，用于前端判断"还有没有下一页"。
      */
-    @Select("SELECT COUNT(*) FROM easylive.video_info WHERE status = 0")
+    @Select("SELECT COUNT(*) FROM video_info WHERE status = 0")
     long countVideo();
 
     /**
@@ -69,15 +69,15 @@ public interface VideoMapper {
      */
     @Select("""
             SELECT v.*, u.nick_name AS up_name, u.avatar AS up_avatar
-            FROM easylive.video_info v
-            LEFT JOIN easylive.user_info u ON v.user_id = u.user_id
+            FROM video_info v
+            LEFT JOIN user_info u ON v.user_id = u.user_id
             WHERE v.user_id = #{userId} AND v.status = 0
             ORDER BY v.create_time DESC
             """)
     List<VideoVO> selectMyVideoList(@Param("userId") String userId);
 
 
-    @Update("UPDATE easylive.video_info SET play_count = play_count + 1 WHERE video_id = #{videoId}")
+    @Update("UPDATE video_info SET play_count = play_count + 1 WHERE video_id = #{videoId}")
     void increasePlayCount(@Param("videoId") Long videoId);
     // ------------------------------------------------------------------
     // 互动计数联动（点赞/收藏/投币时由 UserInteractionService 调用）
@@ -86,24 +86,24 @@ public interface VideoMapper {
     // 或并发场景下把计数减成负数。
     // ------------------------------------------------------------------
 
-    @Update("UPDATE easylive.video_info SET like_count = like_count + 1 WHERE video_id = #{videoId}")
+    @Update("UPDATE video_info SET like_count = like_count + 1 WHERE video_id = #{videoId}")
     int increaseLikeCount(@Param("videoId") Long videoId);
 
-    @Update("UPDATE easylive.video_info SET like_count = IF(like_count > 0, like_count - 1, 0) WHERE video_id = #{videoId}")
+    @Update("UPDATE video_info SET like_count = IF(like_count > 0, like_count - 1, 0) WHERE video_id = #{videoId}")
     int decreaseLikeCount(@Param("videoId") Long videoId);
 
-    @Update("UPDATE easylive.video_info SET collect_count = collect_count + 1 WHERE video_id = #{videoId}")
+    @Update("UPDATE video_info SET collect_count = collect_count + 1 WHERE video_id = #{videoId}")
     int increaseCollectCount(@Param("videoId") Long videoId);
 
-    @Update("UPDATE easylive.video_info SET collect_count = IF(collect_count > 0, collect_count - 1, 0) WHERE video_id = #{videoId}")
+    @Update("UPDATE video_info SET collect_count = IF(collect_count > 0, collect_count - 1, 0) WHERE video_id = #{videoId}")
     int decreaseCollectCount(@Param("videoId") Long videoId);
 
-    @Update("UPDATE easylive.video_info SET coin_count = coin_count + #{coinCount} WHERE video_id = #{videoId}")
+    @Update("UPDATE video_info SET coin_count = coin_count + #{coinCount} WHERE video_id = #{videoId}")
     int increaseCoinCount(@Param("videoId") Long videoId, @Param("coinCount") Integer coinCount);
 
     /**
      * 评论数 +1。发一级评论、发楼中回复时都算一条评论（bilibili 模型）。
      */
-    @Update("UPDATE easylive.video_info SET comment_count = comment_count + 1 WHERE video_id = #{videoId}")
+    @Update("UPDATE video_info SET comment_count = comment_count + 1 WHERE video_id = #{videoId}")
     int increaseCommentCount(@Param("videoId") Long videoId);
 }

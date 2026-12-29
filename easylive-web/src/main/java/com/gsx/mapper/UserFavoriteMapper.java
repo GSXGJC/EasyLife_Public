@@ -19,28 +19,28 @@ import java.util.List;
 public interface UserFavoriteMapper {
 
     @Insert("""
-            INSERT INTO easylive.user_favorite (user_id, video_id)
+            INSERT INTO user_favorite (user_id, video_id)
             VALUES (#{userId}, #{videoId})
             """)
     int insert(@Param("userId") String userId, @Param("videoId") Long videoId);
 
     @Delete("""
-            DELETE FROM easylive.user_favorite
+            DELETE FROM user_favorite
             WHERE user_id = #{userId} AND video_id = #{videoId}
             """)
     int deleteByUserAndVideo(@Param("userId") String userId, @Param("videoId") Long videoId);
 
     @Select("""
-            SELECT COUNT(*) FROM easylive.user_favorite
+            SELECT COUNT(*) FROM user_favorite
             WHERE user_id = #{userId} AND video_id = #{videoId}
             """)
     int countByUserAndVideo(@Param("userId") String userId, @Param("videoId") Long videoId);
 
     @Select("""
             SELECT v.*, u.nick_name AS up_name, u.avatar AS up_avatar
-            FROM easylive.user_favorite l
-            JOIN easylive.video_info v ON l.video_id = v.video_id
-            LEFT JOIN easylive.user_info u ON v.user_id = u.user_id
+            FROM user_favorite l
+            JOIN video_info v ON l.video_id = v.video_id
+            LEFT JOIN user_info u ON v.user_id = u.user_id
             WHERE l.user_id = #{userId} AND v.status = 0
             ORDER BY l.create_time DESC
             """)

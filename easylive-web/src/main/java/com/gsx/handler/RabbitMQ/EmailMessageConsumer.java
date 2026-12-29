@@ -1,6 +1,6 @@
 package com.gsx.handler.RabbitMQ;
 
-import com.gsx.handler.MailHandler.MailService;
+import com.gsx.handler.MailHandler.MailSendHandler;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -11,7 +11,7 @@ import java.util.Map;
 public class EmailMessageConsumer {
 
     @Autowired
-    private MailService mailService;
+    private MailSendHandler mailSendHandler;
 
     @RabbitListener(queues = "emailCodeQueue")
     public void handleEmailCode(Map<String, String> payload) {
@@ -23,6 +23,6 @@ public class EmailMessageConsumer {
         String content = "您正在注册/登录，验证码为：" + code + "，有效期5分钟，请勿泄露。";
 
         // 调用邮件模块发送
-        mailService.sendSimpleMail(email, subject, content);
+        mailSendHandler.sendSimpleMail(email, subject, content);
     }
 }

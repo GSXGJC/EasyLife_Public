@@ -7,7 +7,7 @@ import com.gsx.handler.UserHolder;
 import com.gsx.mapper.UserCoinMapper;
 import com.gsx.mapper.UserFavoriteMapper;
 import com.gsx.mapper.UserLikeMapper;
-import com.gsx.mapper.UserMapper;
+import com.gsx.mapper.AccountMapper;
 import com.gsx.mapper.VideoMapper;
 import com.gsx.business.Video.service.UserInteractionService;
 import com.gsx.business.Video.vo.VideoInteractVO;
@@ -32,18 +32,18 @@ public class UserInteractionServiceImpl implements UserInteractionService {
     private final UserFavoriteMapper userFavoriteMapper;
     private final UserCoinMapper userCoinMapper;
     private final VideoMapper videoMapper;
-    private final UserMapper userMapper;
+    private final AccountMapper accountMapper;
 
     UserInteractionServiceImpl(@Autowired UserLikeMapper userLikeMapper,
                                @Autowired UserFavoriteMapper userFavoriteMapper,
                                @Autowired UserCoinMapper userCoinMapper,
                                @Autowired VideoMapper videoMapper,
-                               @Autowired UserMapper userMapper) {
+                               @Autowired AccountMapper accountMapper) {
         this.userLikeMapper = userLikeMapper;
         this.userFavoriteMapper = userFavoriteMapper;
         this.userCoinMapper = userCoinMapper;
         this.videoMapper = videoMapper;
-        this.userMapper = userMapper;
+        this.accountMapper = accountMapper;
     }
 
     // ------------------------------------------------------------------
@@ -133,7 +133,7 @@ public class UserInteractionServiceImpl implements UserInteractionService {
             throw new ServiceException("你已给这个视频投过币了");
         }
         // 3. 扣硬币。条件更新 current_coin_count >= coinCount 才扣得动，返回 0 就是余额不够
-        int deducted = userMapper.deductCoin(userId, coinCount);
+        int deducted = accountMapper.deductCoin(userId, coinCount);
         if (deducted == 0) {
             throw new ServiceException("硬币不足，无法投币");
         }
@@ -211,7 +211,7 @@ public class UserInteractionServiceImpl implements UserInteractionService {
         vo.setCoined(coin != null);
         vo.setMyCoinCount(coin == null ? 0 : coin.getCoinCount());
 
-        Integer balance = userMapper.selectCurrentCoinCount(userId);
+        Integer balance = accountMapper.selectCurrentCoinCount(userId);
         vo.setCurrentCoinCount(balance == null ? 0 : balance);
         return vo;
     }

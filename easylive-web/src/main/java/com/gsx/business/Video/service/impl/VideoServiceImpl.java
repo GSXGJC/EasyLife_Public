@@ -33,7 +33,7 @@ public class VideoServiceImpl implements VideoService {
      * 必须和 WebConfig 里 addResourceLocations 指向的是同一处。
      * 本地默认 Windows 路径；Linux 服务器部署时用 --easylive.upload-path 覆盖。
      */
-    @Value("${easylive.upload-path:./upload}")
+    @Value("${easylife.upload-path:./upload}")
     private String uploadRoot;
 
     private final VideoMapper videoMapper;
