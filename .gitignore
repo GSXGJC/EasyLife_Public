@@ -3,3 +3,6 @@ easylive-web/src/main/resources/application-dev.yaml
 
 # Maven 构建产物
 target/
+/CLAUDE.md
+/-jar
+/.claude/claude.md
