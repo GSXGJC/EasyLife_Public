@@ -11,15 +11,13 @@ import com.gsx.handler.ExceptionHandler.ServiceException;
 import com.gsx.handler.RabbitMQ.RabbitMQProducer;
 import com.gsx.handler.UserHolder;
 import com.gsx.mapper.UserMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.gsx.business.User.service.UserService;
 import com.gsx.business.User.vo.LoginVo;
-import org.yaml.snakeyaml.constructor.DuplicateKeyException;
+import com.gsx.business.User.vo.UserPublicInfoVo;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.security.SecureRandom;
 import java.util.HashMap;
@@ -30,10 +28,8 @@ import java.util.UUID;
 @Service
 public class UserServiceImpl implements UserService {
 
-    @Value("${mq.exchange}")
     private static final String EXCHANGE = "Exchange1";
     private static final String ROUTING_KEY = "emailCode";
-    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
     private final BCryptPasswordEncoder bcryptPasswordEncoder = new BCryptPasswordEncoder();
     private final RabbitMQProducer mqProducer;
     RedisUtil redisUtil;
@@ -48,6 +44,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Result<UserPublicInfoVo> getUserPublicInfo(String userId) {
+        if (userId == null || userId.isBlank() || userId.length() > 10) {
+            return Result.error(ResultCode.BAD_REQUEST);
+        }
+        UserPublicInfoVo info = userMapper.getUserPublicInfo(userId);
+        return info == null ? Result.error(ResultCode.USER_NOT_FOUND) : Result.success(info);
+    }
+
+    @Override
     public Result<LoginVo> login(LoginDto loginDto) {
         User user = userMapper.login(loginDto);
         if(user == null|| !bcryptPasswordEncoder.matches(loginDto.getPassword(),user.getPassword())){
@@ -57,10 +62,10 @@ public class UserServiceImpl implements UserService {
         String jwt = jwtUtil.generateToken(user.getUserId(),user.getNickName(),jti);
         redisUtil.set(user.getUserId(),jti,60*60);
         LoginVo loginVo = new LoginVo(user.getNickName(),user.getUserId(),jwt);
-        log.info(loginVo.toString());
         return Result.success(loginVo);
     }
 
+    @Override
     public Result<Void> logout(){
         redisUtil.del(UserHolder.getUserId());
         return Result.success();
@@ -98,12 +103,17 @@ public class UserServiceImpl implements UserService {
             if (e.getMessage().contains("idx_key_email")) {
                 return Result.error(ResultCode.EMAIL_USED);
             }
+            throw e;
         }
         return Result.success();
     }
 
+    @Override
     public Result<Void> SendRegisterMail(RegDto regDto) {
         String email = regDto.getEmail();
+        if (email == null || email.isBlank() || email.length() > 100 || !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            return Result.error(ResultCode.BAD_REQUEST);
+        }
         if(redisUtil.get(email)!=null) throw new ServiceException(ResultCode.EMAIL_CODE_SENT);
         SecureRandom random = new SecureRandom();
         int code = 100000 + random.nextInt(900000); // 100000-999999

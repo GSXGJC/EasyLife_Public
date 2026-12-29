@@ -22,7 +22,7 @@ public enum ResultCode {
 
     // 自定义业务错误 (用户相关 1000+)
     USER_NOT_FOUND(1001, "用户不存在"),
-    PASSWORD_ERROR(1002, "电话或密码错误"),
+    PASSWORD_ERROR(1002, "邮箱或密码错误"),
     ACCOUNT_DISABLED(1003, "账号已被冻结，请联系管理员"),
     TOKEN_EXPIRED(1004, "Token已过期"),
     TOKEN_INVALID(1005, "无效的Token"),

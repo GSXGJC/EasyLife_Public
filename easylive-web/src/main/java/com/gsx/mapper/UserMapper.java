@@ -2,6 +2,7 @@ package com.gsx.mapper;
 
 import com.gsx.business.User.dto.LoginDto;
 import com.gsx.business.User.entity.User;
+import com.gsx.business.User.vo.UserPublicInfoVo;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -13,6 +14,13 @@ import org.springframework.stereotype.Repository;
 @Mapper
 @Repository
 public interface UserMapper {
+    @Select("""
+            SELECT user_id AS userId, nick_name AS nickName, avatar, email, sex, birthday,
+                   school, personal_introduction AS personalIntroduction, status, notice_info AS noticeInfo
+            FROM user_info WHERE user_id = #{userId}
+            """)
+    UserPublicInfoVo getUserPublicInfo(@Param("userId") String userId);
+
     @Select("SELECT * from easylive.user_info where email = #{email} LIMIT 1")
     User login(LoginDto loginDto);
 

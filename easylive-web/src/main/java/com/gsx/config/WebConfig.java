@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import java.nio.file.Path;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -20,7 +21,7 @@ public class WebConfig implements WebMvcConfigurer {
      * 上传文件根目录，从配置 easylive.upload-path 读取。
      * 和 VideoServiceImpl 用的是同一个配置项，保证"存到哪"和"从哪取"一致。
      */
-    @Value("${easylive.upload-path:./upload}")
+    @Value("${easylife.upload-path:./upload}")
     private String uploadRoot;
 
     public void addInterceptors(InterceptorRegistry registry){
@@ -31,7 +32,8 @@ public class WebConfig implements WebMvcConfigurer {
                         "/register",
                         "/upload/**",  // 上传的视频/封面是静态文件，不校验登录
                         "/ws/**",       // WebSocket/SockJS：浏览器带不了 token 头，身份由握手拦截器读 ?token= 校验
-                        "/email"
+                        "/registerMailEnsure",
+                        "/user/getUserPublicInfo"
                 );
     }
 
@@ -42,9 +44,9 @@ public class WebConfig implements WebMvcConfigurer {
      */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String root = uploadRoot.endsWith("/") ? uploadRoot : uploadRoot + "/";
+        String root = Path.of(uploadRoot).toAbsolutePath().normalize().toUri().toString();
         registry.addResourceHandler("/upload/**")
-                .addResourceLocations("file:" + root);
+                .addResourceLocations(root.endsWith("/") ? root : root + "/");
     }
 
 }

@@ -20,7 +20,7 @@ public class EmailMessageConsumer {
 
         // 组装邮件正文
         String subject = "easylive(●'◡'●)邮箱验证码";
-        String content = "您正在注册/登录，验证码为：" + code + "，有效期5分钟，请勿泄露。";
+        String content = "您正在注册，验证码为：" + code + "，有效期3分钟，请勿泄露。";
 
         // 调用邮件模块发送
         mailSendHandler.sendSimpleMail(email, subject, content);
