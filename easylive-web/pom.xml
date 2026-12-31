@@ -95,6 +95,13 @@
 			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
 
+		<!-- FFmpeg Java 调用封装 -->
+		<dependency>
+			<groupId>com.github.kokorin.jaffree</groupId>
+			<artifactId>jaffree</artifactId>
+			<version>2024.08.29</version>
+		</dependency>
+
 	</dependencies>
 
 	<build>
