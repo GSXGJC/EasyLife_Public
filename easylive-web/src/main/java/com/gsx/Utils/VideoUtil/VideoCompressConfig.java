@@ -19,6 +19,28 @@ public final class VideoCompressConfig {
     private Integer audioKbps;
     private Integer bufferKbits;
     private String preset;
+    private int threads;
+    private boolean tolerateErrors;
+
+    /** 0 由编码器自动决定，重试时可以限制 CPU 占用。 */
+    public int getThreads() {
+        return threads;
+    }
+
+    public VideoCompressConfig setThreads(int threads) {
+        this.threads = atLeast("threads", threads, 0);
+        return this;
+    }
+
+    public boolean isTolerateErrors() {
+        return tolerateErrors;
+    }
+
+    /** 仅在最后一次重试时允许跳过损坏帧，输出仍需校验。 */
+    public VideoCompressConfig setTolerateErrors(boolean tolerateErrors) {
+        this.tolerateErrors = tolerateErrors;
+        return this;
+    }
 
     public int getMaxWidth() {
         return maxWidth == null ? 1920 : maxWidth;

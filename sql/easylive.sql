@@ -135,7 +135,7 @@ CREATE TABLE `video_info`  (
   `comment_count` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '评论数',
   `coin_count` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '硬币数',
   `collect_count` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '收藏数',
-  `status` tinyint NOT NULL DEFAULT 0 COMMENT '0正常 1删除',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '0正常 1压制中 2审核中 3隐藏',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
   PRIMARY KEY (`video_id`) USING BTREE,
   INDEX `idx_user_id`(`user_id` ASC) USING BTREE,

@@ -37,5 +37,6 @@ mybatis-plus:
     map-underscore-to-camel-case: true
 easylife:
   upload-path: /www/easylife/upload
+  storage-path: /www/easylife/storage
 jwt:
   secret: "${JWT_SECRET}"

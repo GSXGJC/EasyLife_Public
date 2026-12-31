@@ -46,7 +46,7 @@ public class Video {
     /** 收藏数 */
     private Integer collectCount;
 
-    /** 状态：0正常，1删除 */
+    /** 0 正常，1 压制中，2 审核中（预留），3 隐藏 */
     private Integer status;
 
     /** 发布时间 */

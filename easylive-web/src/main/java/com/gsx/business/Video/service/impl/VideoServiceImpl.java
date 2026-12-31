@@ -2,25 +2,28 @@ package com.gsx.business.Video.service.impl;
 
 import com.gsx.Utils.ResultUtil.ResultCode;
 import com.gsx.business.Video.entity.Video;
-import com.gsx.handler.ExceptionHandler.ServiceException;
-import com.gsx.handler.UserHolder;
-import com.gsx.mapper.VideoMapper;
+import com.gsx.business.Video.enums.VideoStatus;
+import com.gsx.business.Video.message.VideoCompressMessage;
+import com.gsx.business.Video.service.VideoFiles;
 import com.gsx.business.Video.service.VideoService;
 import com.gsx.business.Video.vo.VideoVO;
+import com.gsx.handler.ExceptionHandler.ServiceException;
+import com.gsx.handler.RabbitMQ.RabbitMQProducer;
+import com.gsx.handler.UserHolder;
+import com.gsx.mapper.VideoMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -28,24 +31,23 @@ public class VideoServiceImpl implements VideoService {
 
     private static final Logger log = LoggerFactory.getLogger(VideoServiceImpl.class);
 
-    /**
-     * 上传文件根目录，从配置 easylive.upload-path 读取，
-     * 必须和 WebConfig 里 addResourceLocations 指向的是同一处。
-     * 本地默认 Windows 路径；Linux 服务器部署时用 --easylive.upload-path 覆盖。
-     */
-    @Value("${easylife.upload-path:./upload}")
-    private String uploadRoot;
-
     private final VideoMapper videoMapper;
+    private final VideoFiles files;
+    private final RabbitMQProducer producer;
 
-    VideoServiceImpl(@Autowired VideoMapper videoMapper) {
+    public VideoServiceImpl(VideoMapper videoMapper, VideoFiles files, RabbitMQProducer producer) {
         this.videoMapper = videoMapper;
+        this.files = files;
+        this.producer = producer;
     }
 
     @Override
     public void publish(MultipartFile file, MultipartFile cover, String title,
                         String description, Integer category, Integer duration) {
-        // 1. 校验
+        String userId = UserHolder.getUserId();
+        if (userId == null) {
+            throw new ServiceException(ResultCode.UNAUTHORIZED);
+        }
         if (file == null || file.isEmpty()) {
             throw new ServiceException("视频文件不能为空");
         }
@@ -53,52 +55,80 @@ public class VideoServiceImpl implements VideoService {
             throw new ServiceException("标题不能为空");
         }
 
-        // 2. 当前登录用户就是 up 主（拦截器保证能走到这里的一定已登录）
-        String userId = UserHolder.getUserId();
-
-        // 3. 存文件，拿到可被前端直接访问的 URL 路径
-        String videoUrl = saveFile(file, uploadRoot + "/videos", "/api/upload/videos/");
-        String coverUrl = null;
+        // 同一份投稿共用一个 UUID。原文件保留后缀，成品默认输出为 MP4。
+        String key = UUID.randomUUID().toString();
+        String sourceName = key + "." + extension(file);
+        Path source = files.source(sourceName);
+        String coverName = null;
         if (cover != null && !cover.isEmpty()) {
-            // 图片单独限 5MB（multipart 的 max-file-size 是"每个文件"统一限制，
-            // 分不出视频还是图片，所以图片的单独限制在业务代码里做）
             if (cover.getSize() > 5 * 1024 * 1024) {
                 throw new ServiceException("封面图片过大，请上传 5MB 以内的图片");
             }
-            coverUrl = saveFile(cover, uploadRoot + "/covers", "/api/upload/covers/");
+            String ext = extension(cover);
+            if (!Set.of("jpg", "jpeg", "png", "webp", "gif", "avif").contains(ext)) {
+                throw new ServiceException("请上传 JPG、PNG、WebP、GIF 或 AVIF 封面");
+            }
+            coverName = key + "." + ext;
         }
 
-        // 4. 组装实体入库；category/duration 没传时给 0，别写 NULL 进 NOT NULL 列
         Video video = new Video();
         video.setUserId(userId);
         video.setTitle(title);
         video.setDescription(description);
         video.setCategory(category == null ? 0 : category);
-        video.setCover(coverUrl);
-        video.setVideoUrl(videoUrl);
-        video.setDuration(duration == null ? 0 : duration);
-        videoMapper.insertVideo(video);
+        video.setCover(coverName == null ? null : VideoFiles.COVER_URL + coverName);
+        video.setVideoUrl(VideoFiles.VIDEO_URL + key + ".mp4");
+        video.setDuration(0); // 消费者用 FFprobe 读取真实时长，不依赖前端传值。
+        video.setStatus(VideoStatus.COMPRESSING.getCode());
+
+        // 此处只有一条插入语句，MyBatis 在返回时已提交。避免把发消息也包进数据库事务。
+        try {
+            saveFile(file, source);
+            if (coverName != null) {
+                saveFile(cover, files.cover(coverName));
+            }
+            videoMapper.insertVideo(video);
+        } catch (RuntimeException e) {
+            deleteQuietly(source);
+            if (coverName != null) {
+                deleteQuietly(files.cover(coverName));
+            }
+            throw e;
+        }
+
+        try {
+            producer.send("Exchange1", "videoCompress", new VideoCompressMessage(video.getVideoId(), sourceName));
+        } catch (RuntimeException e) {
+            log.error("压制任务发送失败，保留原片 videoId={}, file={}", video.getVideoId(), sourceName, e);
+            videoMapper.hideUnplayable(video.getVideoId());
+            throw new ServiceException("视频处理任务发送失败，请稍后重试");
+        }
     }
 
-    /**
-     * 把 MultipartFile 落盘，返回存储的 URL 路径。
-     * 文件名用 UUID 避免重名覆盖；保留原扩展名，播放器要靠它识别格式。
-     */
-    private String saveFile(MultipartFile file, String dir, String urlPrefix) {
+    private String extension(MultipartFile file) {
+        String name = file.getOriginalFilename();
+        if (name == null || !name.contains(".")) {
+            return "bin";
+        }
+        String ext = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        return ext.matches("[a-z0-9]{1,10}") ? ext : "bin";
+    }
+
+    private void saveFile(MultipartFile file, Path target) {
         try {
-            Files.createDirectories(Paths.get(dir));   // 目录不存在就建
-            String original = file.getOriginalFilename();       // 例如 "demo.mp4"
-            String ext = "";
-            if (original != null && original.contains(".")) {
-                ext = original.substring(original.lastIndexOf("."));  // ".mp4"
-            }
-            String filename = UUID.randomUUID() + ext;            // "2f9c...-8a1f.mp4"
-            file.transferTo(new File(dir, filename));             // 真正写盘
-            return urlPrefix + filename;                          // "/api/upload/videos/xxx.mp4"
+            Files.createDirectories(target.getParent());
+            file.transferTo(target);
         } catch (IOException e) {
-            // 打印真实原因（权限/磁盘满/路径不对），方便服务器上排查
-            log.error("文件保存失败, dir={}", dir, e);
+            log.error("上传文件保存失败 {}", target, e);
             throw new ServiceException("文件保存失败");
+        }
+    }
+
+    private void deleteQuietly(Path path) {
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException e) {
+            log.warn("清理上传文件失败 {}", path, e);
         }
     }
 
@@ -134,6 +164,13 @@ public class VideoServiceImpl implements VideoService {
             throw new ServiceException(ResultCode.UNAUTHORIZED);
         }
 
-        return videoMapper.selectMyVideoList(userId);
+        List<VideoVO> videos = videoMapper.selectMyVideoList(userId);
+        // 处理中的地址只是占位，前端拿到状态即可。
+        for (VideoVO video : videos) {
+            if (video.getStatus() != VideoStatus.NORMAL.getCode()) {
+                video.setVideoUrl(null);
+            }
+        }
+        return videos;
     }
 }

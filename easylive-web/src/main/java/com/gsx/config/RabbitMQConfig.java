@@ -15,6 +15,11 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue videoCompressQueue() {
+        return new Queue("videoCompressQueue", true);
+    }
+
+    @Bean
     public DirectExchange Exchange1() {
         return new DirectExchange("Exchange1",true,false);
     }
@@ -28,8 +33,16 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Binding bindingVideoCompress() {
+        return BindingBuilder
+                .bind(videoCompressQueue())
+                .to(Exchange1())
+                .with("videoCompress");
+    }
+
+
+    @Bean
     public MessageConverter jsonMessageConverter() {
-        Jackson2JsonMessageConverter converter = new Jackson2JsonMessageConverter("com.gsx.handler.RabbitMQHandler");
-        return converter;
+        return new Jackson2JsonMessageConverter("com.gsx.business.Video.message");
     }
 }

@@ -16,6 +16,7 @@ public class VideoVO {
     private Integer category;
     private String cover;
     private String videoUrl;
+    private Integer status;
     private Integer duration;
     private Integer playCount;
     private Integer likeCount;
@@ -49,6 +50,9 @@ public class VideoVO {
 
     public String getVideoUrl() { return videoUrl; }
     public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
+
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
 
     public Integer getDuration() { return duration; }
     public void setDuration(Integer duration) { this.duration = duration; }

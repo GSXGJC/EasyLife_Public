@@ -17,12 +17,11 @@ public class WebConfig implements WebMvcConfigurer {
         this.myInterceptor = myInterceptor;
     }
 
-    /**
-     * 上传文件根目录，从配置 easylive.upload-path 读取。
-     * 和 VideoServiceImpl 用的是同一个配置项，保证"存到哪"和"从哪取"一致。
-     */
     @Value("${easylife.upload-path:./upload}")
     private String uploadRoot;
+
+    @Value("${easylife.storage-path:./storage}")
+    private String storageRoot;
 
     public void addInterceptors(InterceptorRegistry registry){
         registry.addInterceptor(myInterceptor)
@@ -30,23 +29,27 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/login",
                         "/register",
-                        "/upload/**",  // 上传的视频/封面是静态文件，不校验登录
+                        "/upload/videos/**", "/upload/covers/**",
+                        "/storage/videos/**", "/storage/covers/**",
                         "/ws/**",       // WebSocket/SockJS：浏览器带不了 token 头，身份由握手拦截器读 ?token= 校验
                         "/registerMailEnsure",
                         "/user/getUserPublicInfo"
                 );
     }
 
-    /**
-     * 把 uploadRoot 目录映射成 /upload/** 可访问。
-     * 例：uploadRoot=D:/.../upload → http://localhost:8080/api/upload/videos/a.mp4
-     * 注意：file: 前缀 + 目录结尾带斜杠；配合 context-path=/api，实际路径在 /api/upload/**
-     */
+    /** 只映射视频和封面两个成品目录，保留历史投稿的 /upload 地址。 */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String root = Path.of(uploadRoot).toAbsolutePath().normalize().toUri().toString();
-        registry.addResourceHandler("/upload/**")
-                .addResourceLocations(root.endsWith("/") ? root : root + "/");
+        registerMedia(registry, "/storage", storageRoot);
+        registerMedia(registry, "/upload", uploadRoot);
+    }
+
+    private void registerMedia(ResourceHandlerRegistry registry, String prefix, String root) {
+        for (String folder : new String[]{"videos", "covers"}) {
+            String uri = Path.of(root, folder).toAbsolutePath().normalize().toUri().toString();
+            registry.addResourceHandler(prefix + "/" + folder + "/**")
+                    .addResourceLocations(uri.endsWith("/") ? uri : uri + "/");
+        }
     }
 
 }

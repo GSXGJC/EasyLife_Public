@@ -9,7 +9,7 @@ import java.util.Map;
 public interface VideoService {
 
     /**
-     * 发布视频：存文件 + 写 video_info 记录。
+     * 保存原片、插入压制中的投稿，再发送异步任务。返回时视频可能还未压制完成。
      */
     void publish(MultipartFile file, MultipartFile cover, String title,
                  String description, Integer category, Integer duration);

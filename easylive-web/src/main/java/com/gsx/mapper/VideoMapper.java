@@ -4,6 +4,7 @@ import com.gsx.business.Video.entity.Video;
 import com.gsx.business.Video.vo.VideoVO;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -15,21 +16,33 @@ import java.util.List;
 @Repository
 public interface VideoMapper {
 
-    /**
-     * 插入视频记录。
-     * 计数器/状态/发布时间都不写，靠 DB 默认值兜底；
-     * video_id 是自增主键，不用管。
-     */
+    /** 回填自增主键，供发布成功后的压制消息使用。 */
+    @Options(useGeneratedKeys = true, keyProperty = "videoId")
     @Insert("""
             INSERT INTO  video_info (
                 user_id, title, description, category,
-                cover, video_url, duration
+                cover, video_url, duration, status
             ) VALUES (
                 #{userId}, #{title}, #{description}, #{category},
-                #{cover}, #{videoUrl}, #{duration}
+                #{cover}, #{videoUrl}, #{duration}, #{status}
             )
             """)
     void insertVideo(Video video);
+
+    /** 消费者只处理仍在压制中的投稿，重复消息无需再次压制。 */
+    @Select("SELECT * FROM video_info WHERE video_id = #{videoId} AND status = 1")
+    Video selectCompressing(Long videoId);
+
+    /** 压制期间可能已被隐藏。只有仍为 1 时才能发布，并一次性写入最终文件信息。 */
+    @Update("""
+            UPDATE video_info SET status = 0, video_url = #{videoUrl},
+                cover = #{cover}, duration = #{duration}
+            WHERE video_id = #{videoId} AND status = 1
+            """)
+    int finishCompression(Video video);
+
+    @Update("UPDATE video_info SET status = 3 WHERE video_id = #{videoId} AND status = 1")
+    int hideUnplayable(Long videoId);
 
     /**
      * 分页查视频列表，LEFT JOIN user_info 拿作者昵称/头像。
@@ -53,7 +66,7 @@ public interface VideoMapper {
             SELECT v.*, u.nick_name AS up_name, u.avatar AS up_avatar
             FROM video_info v
             LEFT JOIN user_info u ON v.user_id = u.user_id
-            WHERE v.video_id = #{videoId}
+            WHERE v.video_id = #{videoId} AND v.status = 0
             """)
     VideoVO selectVideoById(@Param("videoId") Long videoId);
 
@@ -65,13 +78,14 @@ public interface VideoMapper {
 
     /**
      * 查某个 up 主（当前登录用户）发布的视频，即「我的投稿」。
-     * WHERE v.user_id = #{userId}：video_info.user_id 就是上传时记下的登录用户 id。
+     * 旧版的 1 表示已删除，只有使用新成品路径的 1 才表示正在压制。
      */
     @Select("""
             SELECT v.*, u.nick_name AS up_name, u.avatar AS up_avatar
             FROM video_info v
             LEFT JOIN user_info u ON v.user_id = u.user_id
-            WHERE v.user_id = #{userId} AND v.status = 0
+            WHERE v.user_id = #{userId}
+              AND (v.status IN (0, 3) OR (v.status = 1 AND v.video_url LIKE '/api/storage/videos/%'))
             ORDER BY v.create_time DESC
             """)
     List<VideoVO> selectMyVideoList(@Param("userId") String userId);
